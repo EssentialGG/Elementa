@@ -12,9 +12,9 @@ class UIKeyEvent(
     val scanCode: Int,
     val modifiers: UKeyboard.Modifiers,
 ) {
-    val isCopy get() = key == UKeyboard.KEY_C && modifiers.isOnlyPlatformModifierActive()
-    val isCut get() = key == UKeyboard.KEY_X && modifiers.isOnlyPlatformModifierActive()
-    val isPaste get() = key == UKeyboard.KEY_V && modifiers.isOnlyPlatformModifierActive()
+    val isCopy get() = key == UKeyboard.KEY_C && modifiers.isOnlyOSPrimary
+    val isCut get() = key == UKeyboard.KEY_X && modifiers.isOnlyOSPrimary
+    val isPaste get() = key == UKeyboard.KEY_V && modifiers.isOnlyOSPrimary
 }
 
 

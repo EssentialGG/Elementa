@@ -285,7 +285,7 @@ public abstract class gg/essential/elementa/WindowScreen : gg/essential/universa
 	public fun uKeyPressed (IILgg/essential/universal/UKeyboard$Modifiers;)Z
 	public fun uMouseClicked (DDILgg/essential/universal/UKeyboard$Modifiers;)Z
 	public fun uMouseReleased (DDILgg/essential/universal/UKeyboard$Modifiers;)Z
-	public fun uMouseScrolled (DDDD)Z
+	public fun uMouseScrolled (DDDDLgg/essential/universal/UKeyboard$Modifiers;)Z
 }
 
 public class gg/essential/elementa/components/GradientComponent : gg/essential/elementa/components/UIBlock {

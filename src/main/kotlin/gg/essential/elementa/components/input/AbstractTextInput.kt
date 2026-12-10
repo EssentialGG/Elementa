@@ -111,28 +111,28 @@ abstract class AbstractTextInput(
             if (keyCode == UKeyboard.KEY_ESCAPE) {
                 releaseWindowFocus()
                 return true
-            } else if (keyCode == UKeyboard.KEY_A && modifiers.isOnlyPlatformModifierActive()) {
+            } else if (keyCode == UKeyboard.KEY_A && modifiers.isOnlyOSPrimary) {
                 selectAll()
                 return true
-            } else if (keyCode == UKeyboard.KEY_C && modifiers.isOnlyPlatformModifierActive() && hasSelection()) {
+            } else if (keyCode == UKeyboard.KEY_C && modifiers.isOnlyOSPrimary && hasSelection()) {
                 copySelection()
                 return true
-            } else if (keyCode == UKeyboard.KEY_X && modifiers.isOnlyPlatformModifierActive() && hasSelection()) {
+            } else if (keyCode == UKeyboard.KEY_X && modifiers.isOnlyOSPrimary && hasSelection()) {
                 copySelection()
                 deleteSelection()
                 return true
-            } else if (keyCode == UKeyboard.KEY_V && modifiers.isOnlyPlatformModifierActive()) {
+            } else if (keyCode == UKeyboard.KEY_V && modifiers.isOnlyOSPrimary) {
                 commitTextAddition(UDesktop.getClipboardString())
                 return true
-            } else if (keyCode == UKeyboard.KEY_Z && modifiers.isOnlyPlatformModifierActive()) {
+            } else if (keyCode == UKeyboard.KEY_Z && modifiers.isOnlyOSPrimary) {
                 if (undoStack.isEmpty())
                     return false
                 val operationToUndo = undoStack.pop()
                 operationToUndo.undo()
                 redoStack.push(operationToUndo)
                 return true
-            } else if ((keyCode == UKeyboard.KEY_Z && modifiers.isPlatformModifierActive() && modifiers.isShift && !modifiers.isAlt)
-                || (keyCode == UKeyboard.KEY_Y && modifiers.isOnlyPlatformModifierActive())
+            } else if ((keyCode == UKeyboard.KEY_Z && modifiers.isOSPrimary && modifiers.isShift && !modifiers.isAlt)
+                || (keyCode == UKeyboard.KEY_Y && modifiers.isOnlyOSPrimary)
             ) {
                 if (redoStack.isEmpty())
                     return false
@@ -259,7 +259,7 @@ abstract class AbstractTextInput(
         // Pre ElementaVersion.V12 function
         @Suppress("DEPRECATION")
         onKeyType { char, key ->
-            handleKeyCode(key, UKeyboard.getKeyModifiers()) || handleChar(char)
+            handleKeyCode(key, UKeyboard.getModifiers()) || handleChar(char)
         }
 
         // ElementaVersion.V12+ functions
@@ -431,7 +431,7 @@ abstract class AbstractTextInput(
     protected abstract fun recalculateDimensions()
     protected abstract fun textToLines(text: String): List<String>
     @Deprecated("Inconsistent with key input event modifiers.", replaceWith = ReplaceWith("onEnterPressed(modifiers)"))
-    protected open fun onEnterPressed() = onEnterPressed(UKeyboard.getKeyModifiers())
+    protected open fun onEnterPressed() = onEnterPressed(@Suppress("DEPRECATION") UKeyboard.getModifiers())
     protected abstract fun onEnterPressed(modifiers: UKeyboard.Modifiers)
 
     fun setActive(isActive: Boolean) = apply {

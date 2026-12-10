@@ -151,8 +151,8 @@ abstract class WindowScreen @JvmOverloads constructor(
     }
 
     // Called only when ElementaVersion >= V12
-    override fun uMouseScrolled(x: Double, y: Double, scrollX: Double, scrollY: Double): Boolean {
-        super.uMouseScrolled(x, y, scrollX, scrollY)
+    override fun uMouseScrolled(x: Double, y: Double, scrollX: Double, scrollY: Double, modifiers: UKeyboard.Modifiers): Boolean {
+        super.uMouseScrolled(x, y, scrollX, scrollY, modifiers)
 
         window.mouseScroll(scrollX, scrollY)
 
