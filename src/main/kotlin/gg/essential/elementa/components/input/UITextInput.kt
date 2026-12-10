@@ -2,6 +2,7 @@ package gg.essential.elementa.components.input
 
 import gg.essential.elementa.constraints.WidthConstraint
 import gg.essential.elementa.dsl.*
+import gg.essential.universal.UKeyboard
 import gg.essential.elementa.font.extractMcScale
 import gg.essential.elementa.renderer.ElementaExtractor
 import gg.essential.universal.UMatrixStack
@@ -104,7 +105,11 @@ open class UITextInput @JvmOverloads constructor(
         return listOf(text)
     }
 
-    override fun onEnterPressed() {
+    @Deprecated("Inconsistent with key input event modifiers. No longer called on ElementaVersion.V12+.", replaceWith = ReplaceWith("onEnterPressed(modifiers)"))
+    @Suppress("DEPRECATION")
+    override fun onEnterPressed() = onEnterPressed(UKeyboard.getModifiers())
+
+    override fun onEnterPressed(modifiers: UKeyboard.Modifiers) {
         activateAction(getText())
     }
 
