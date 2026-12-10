@@ -59,19 +59,7 @@ class StateScheduler(val time: State<Instant>) {
         var trigger = triggerCache[bitsMatching]
         if (trigger == null || trigger.first != nextWakeupTime) {
             trigger = Pair(nextWakeupTime, memo {
-                // FIXME States are currently not un-registered when they no longer have any subscribers, only once
-                //  garbage collections deletes them, this is usually good enough but here (and especially during tests)
-                //  it can result in a lot more than 64 states being registered to the root time source state. To avoid
-                //  that, we skip subscribing to the root time source state altogether when our target time has been
-                //  reached, thereby explicitly removing the subscription of this memo from the root time source state.
-                //  Should the State implementation ever be optimized to handle this itself, this can be simplified to:
-                //    timeSource() >= nextWakeupTime
-                if (time.getUntracked() >= nextWakeupTime) {
-                    true
-                } else {
-                    time()
-                    false
-                }
+                time() >= nextWakeupTime
             }.let {
                 // FIXME while a single `memo` is functionality sufficient to decouple evaluation of the subscribers
                 //  from the time source State, a second `memo` is required due to current implementation details of
@@ -206,6 +194,9 @@ class ObservedInstant(override val untracked: Instant, override val changesAt: (
 
 /** An [ObservedValue] for [Duration]. */
 class ObservedDuration(override val untracked: Duration, override val changesAt: (Duration) -> Unit) : ObservedValue<Duration> {
+    operator fun compareTo(other: Duration) =
+        untracked.compareTo(other).also { if (it == 0) getValue() else changesAt(other) }
+
     override fun getValue(): Duration {
         if (untracked != MIN_DURATION) changesAt(untracked.minusNanos(1))
         if (untracked != MAX_DURATION) changesAt(untracked.plusNanos(1))
@@ -214,8 +205,27 @@ class ObservedDuration(override val untracked: Duration, override val changesAt:
 
     override fun toString(): String = getValue().toString()
 
-    fun toMillis(): ObservedLong =
-        ObservedLong(untracked.toMillis()) { changesAt(Duration.ofMillis(it)) }
+    operator fun unaryMinus(): ObservedDuration = negated()
+    fun negated(): ObservedDuration =
+        ObservedDuration(untracked.negated()) { changesAt(it.negated()) }
+
+    // Pretty much ObservableLong.div, but we leave the actual conversion to Duration,
+    // so we don't have to worry about overflow.
+    private fun toUnit(durationToUnit: (Duration) -> Long, unitToDuration: (Long) -> Duration): ObservedLong {
+        if (untracked.isNegative) return -(-this).toUnit(durationToUnit, unitToDuration)
+        val oldResult = durationToUnit(untracked)
+        return ObservedLong(oldResult) { newResult ->
+            if (newResult > oldResult) changesAt(unitToDuration(newResult))
+            if (newResult < oldResult) changesAt(unitToDuration(newResult + 1).minusNanos(1))
+        }
+    }
+
+    fun toNanos(): ObservedLong = toUnit(Duration::toNanos, Duration::ofNanos)
+    fun toMillis(): ObservedLong = toUnit(Duration::toMillis, Duration::ofMillis)
+    fun toSeconds(): ObservedLong = toUnit(Duration::getSeconds, Duration::ofSeconds)
+    fun toMinutes(): ObservedLong = toUnit(Duration::toMinutes, Duration::ofMinutes)
+    fun toHours(): ObservedLong = toUnit(Duration::toHours, Duration::ofHours)
+    fun toDays(): ObservedLong = toUnit(Duration::toDays, Duration::ofDays)
 
     val isNegative
         get() = untracked.isNegative.also { changesAt(if (it) Duration.ZERO else SMALLEST_NEGATIVE_DURATION) }
