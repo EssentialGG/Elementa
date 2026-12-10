@@ -986,7 +986,7 @@ public abstract class gg/essential/elementa/components/input/AbstractTextInput :
 	protected fun isBreakingCharacter (C)Z
 	public final fun onActivate (Lkotlin/jvm/functions/Function1;)Lgg/essential/elementa/components/input/AbstractTextInput;
 	protected fun onEnterPressed ()V
-	protected abstract fun onEnterPressed (Lgg/essential/universal/UKeyboard$Modifiers;)V
+	protected fun onEnterPressed (Lgg/essential/universal/UKeyboard$Modifiers;)V
 	public final fun onUpdate (Lkotlin/jvm/functions/Function1;)Lgg/essential/elementa/components/input/AbstractTextInput;
 	protected fun recalculateAllVisualLines ()V
 	protected abstract fun recalculateDimensions ()V
