@@ -418,13 +418,15 @@ class Window @JvmOverloads constructor(
 
         requireMainThread()
 
-        for (listener in focusedComponent?.onKeyPressed ?: emptyList()) {
-            if (listener(keyEvent)) return true
+        val focused = focusedComponent
+        if (focused != null) {
+            for (listener in focused.onKeyPressed) {
+                if (focused.listener(keyEvent)) return true
+            }
         }
 
-
-        for (listener in onKeyPressed) {
-            if (listener(keyEvent)) return true
+        for (listener in this.onKeyPressed) {
+            if (this.listener(keyEvent)) return true
         }
 
         return false
@@ -436,12 +438,15 @@ class Window @JvmOverloads constructor(
 
         requireMainThread()
 
-        for (listener in focusedComponent?.onCharTyped ?: emptyList()) {
-            if (listener(charEvent)) return true
+        val focused = focusedComponent
+        if (focused != null) {
+            for (listener in focused.onCharTyped) {
+                if (focused.listener(charEvent)) return true
+            }
         }
 
-        for (listener in onCharTyped) {
-            if (listener(charEvent)) return true
+        for (listener in this.onCharTyped) {
+            if (this.listener(charEvent)) return true
         }
 
         return false
