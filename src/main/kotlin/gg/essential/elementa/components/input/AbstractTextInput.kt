@@ -249,7 +249,13 @@ abstract class AbstractTextInput(
                 }
                 return true
             } else if (keyCode == UKeyboard.KEY_ENTER) { // Enter
-                onEnterPressed(modifiers)
+                if (versionOrV0 >= ElementaVersion.v12) {
+                    onEnterPressed(modifiers)
+                } else {
+                    // Call the old method so existing overrides of it continue to be called
+                    @Suppress("DEPRECATION")
+                    onEnterPressed()
+                }
                 return true
             }
 
@@ -430,8 +436,8 @@ abstract class AbstractTextInput(
     protected abstract fun screenPosToVisualPos(x: Float, y: Float): LinePosition
     protected abstract fun recalculateDimensions()
     protected abstract fun textToLines(text: String): List<String>
-    @Deprecated("Inconsistent with key input event modifiers.", replaceWith = ReplaceWith("onEnterPressed(modifiers)"))
-    protected open fun onEnterPressed() = onEnterPressed(@Suppress("DEPRECATION") UKeyboard.getModifiers())
+    @Deprecated("Inconsistent with key input event modifiers. No longer called on ElementaVersion.V12+.", replaceWith = ReplaceWith("onEnterPressed(modifiers)"))
+    protected open fun onEnterPressed() {}
     protected abstract fun onEnterPressed(modifiers: UKeyboard.Modifiers)
 
     fun setActive(isActive: Boolean) = apply {

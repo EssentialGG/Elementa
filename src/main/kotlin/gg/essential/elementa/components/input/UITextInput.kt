@@ -103,6 +103,10 @@ open class UITextInput @JvmOverloads constructor(
         return listOf(text)
     }
 
+    @Deprecated("Inconsistent with key input event modifiers. No longer called on ElementaVersion.V12+.", replaceWith = ReplaceWith("onEnterPressed(modifiers)"))
+    @Suppress("DEPRECATION")
+    override fun onEnterPressed() = onEnterPressed(UKeyboard.getModifiers())
+
     override fun onEnterPressed(modifiers: UKeyboard.Modifiers) {
         activateAction(getText())
     }

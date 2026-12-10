@@ -1130,6 +1130,7 @@ public class gg/essential/elementa/components/input/UITextInput : gg/essential/e
 	protected final fun getPlaceholderWidth ()F
 	public fun getText ()Ljava/lang/String;
 	protected fun getTextForRender ()Ljava/lang/String;
+	protected fun onEnterPressed ()V
 	protected fun onEnterPressed (Lgg/essential/universal/UKeyboard$Modifiers;)V
 	protected fun recalculateDimensions ()V
 	protected fun screenPosToVisualPos (FF)Lgg/essential/elementa/components/input/AbstractTextInput$LinePosition;
