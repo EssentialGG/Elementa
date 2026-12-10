@@ -453,7 +453,7 @@ abstract class AbstractTextInput(
     protected abstract fun textToLines(text: String): List<String>
     @Deprecated("Inconsistent with key input event modifiers. No longer called on ElementaVersion.V12+.", replaceWith = ReplaceWith("onEnterPressed(modifiers)"))
     protected open fun onEnterPressed() {}
-    protected abstract fun onEnterPressed(modifiers: UKeyboard.Modifiers)
+    protected open fun onEnterPressed(modifiers: UKeyboard.Modifiers) {}
 
     fun setActive(isActive: Boolean) = apply {
         active = isActive
