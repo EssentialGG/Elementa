@@ -3,7 +3,6 @@ package gg.essential.elementa.unstable.util
 import gg.essential.elementa.UIComponent
 import gg.essential.elementa.components.Window
 import gg.essential.elementa.effects.Effect
-import gg.essential.elementa.events.UIKeyEvent
 import gg.essential.elementa.unstable.state.v2.MutableState
 import gg.essential.elementa.unstable.state.v2.State
 import gg.essential.elementa.unstable.state.v2.mutableStateOf
@@ -18,7 +17,10 @@ data class Focusable(val disabled: State<Boolean>) : Tag
 /** Marks this component as [Focusable], meaning that it can be navigated to via the keyboard. */
 fun Modifier.focusable(disabled: State<Boolean> = stateOf(false)): Modifier {
     return tag(Focusable(disabled))
-        .then { setupKeyboardNavigation() }
+        .then {
+            val keyListener = setupKeyboardNavigation()
+            return@then { keyTypedListeners.remove(keyListener) }
+        }
         .then { makeFocusOrHoverScope(); { throw NotImplementedError() } }
 }
 
@@ -45,45 +47,23 @@ fun UIComponent.focusedState(): State<Boolean> {
 }
 /**
  * Reacts to keyboard-navigation related events if the component is focused.
- * @return A function which removes the key listeners again.
+ * @return The key listener, mainly intended for removing it at a future point in time.
  */
-private fun UIComponent.setupKeyboardNavigation(): () -> Unit {
-    // Pre ElementaVersion.V12
-    val keyTypedListener: UIComponent.(Char, Int) -> Unit = keyListener@{ _, keyCode ->
+private fun UIComponent.setupKeyboardNavigation(): UIComponent.(Char, Int) -> Unit {
+    val keyListener: UIComponent.(Char, Int) -> Unit = keyListener@{ _, keyCode ->
         if (!hasFocus()) {
             return@keyListener
         }
 
-        @Suppress("DEPRECATION")
         when (keyCode) {
             UKeyboard.KEY_ENTER, UKeyboard.KEY_NUMPADENTER -> simulateLeftClick()
             UKeyboard.KEY_TAB -> passFocusToNextComponent(backwards = UKeyboard.isShiftKeyDown())
         }
     }
 
-    // ElementaVersion.V12+
-    val keyPressedListener: UIComponent.(UIKeyEvent) -> Boolean = keyListener@{ keyEvent ->
-        if (!hasFocus()) {
-            return@keyListener false
-        }
+    onKeyType(keyListener)
 
-        when (keyEvent.key) {
-            UKeyboard.KEY_ENTER, UKeyboard.KEY_NUMPADENTER -> simulateLeftClick()
-            UKeyboard.KEY_TAB -> passFocusToNextComponent(backwards = keyEvent.modifiers.isShift)
-            else -> return@keyListener false
-        }
-        true
-    }
-
-    @Suppress("DEPRECATION")
-    onKeyType(keyTypedListener)
-    onKeyPressed.add(keyPressedListener)
-
-    return {
-        @Suppress("DEPRECATION")
-        keyTypedListeners.remove(keyTypedListener)
-        onKeyPressed.remove(keyPressedListener)
-    }
+    return keyListener
 }
 
 /** Intended for use by keyboard navigation implementations in order to fake a left-click event on a component. */
